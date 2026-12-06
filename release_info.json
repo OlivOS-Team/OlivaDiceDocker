@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-04T05:34:27Z",
+  "generated_at": "2026-12-06T06:41:24Z",
   "stable": {
     "app": {
       "tag": "1.0.0",
@@ -52,24 +52,24 @@
       },
       {
         "name": "OlivaDiceWebUI",
-        "tag": "v26.1028.01",
+        "tag": "v26.1205.01",
         "file": "OlivaDiceWebUI.opk",
-        "url": "https://github.com/OlivOS-Team/OlivaDiceWebUI/releases/download/v26.1028.01/OlivaDiceWebUI.opk"
+        "url": "https://github.com/OlivOS-Team/OlivaDiceWebUI/releases/download/v26.1205.01/OlivaDiceWebUI.opk"
       },
       {
         "name": "OlivaDiceWebUIStandalone",
-        "tag": "v26.1028.01",
+        "tag": "v26.1205.01",
         "file": "OlivaDiceWebUIStandalone.opk",
-        "url": "https://github.com/OlivOS-Team/OlivaDiceWebUI/releases/download/v26.1028.01/OlivaDiceWebUIStandalone.opk"
+        "url": "https://github.com/OlivOS-Team/OlivaDiceWebUI/releases/download/v26.1205.01/OlivaDiceWebUIStandalone.opk"
       }
     ]
   },
   "pre": {
     "app": {
-      "tag": "1.0.2-beta.3",
-      "published_at": "2026-11-04T05:28:23Z",
-      "amd64": "https://github.com/OlivOS-Team/OlivOS/releases/download/1.0.2-beta.3/OlivOS-Linux-1.0.2-beta.3.zip",
-      "arm64": "https://github.com/OlivOS-Team/OlivOS/releases/download/1.0.2-beta.3/OlivOS-Linux-arm64-1.0.2-beta.3.zip"
+      "tag": "1.0.7-beta.1",
+      "published_at": "2026-12-05T20:08:10Z",
+      "amd64": "https://github.com/OlivOS-Team/OlivOS/releases/download/1.0.7-beta.1/OlivOS-Linux-1.0.7-beta.1.zip",
+      "arm64": "https://github.com/OlivOS-Team/OlivOS/releases/download/1.0.7-beta.1/OlivOS-Linux-arm64-1.0.7-beta.1.zip"
     },
     "plugins": [
       {
@@ -116,15 +116,15 @@
       },
       {
         "name": "OlivaDiceWebUI",
-        "tag": "v26.1028.01",
+        "tag": "v26.1205.01",
         "file": "OlivaDiceWebUI.opk",
-        "url": "https://github.com/OlivOS-Team/OlivaDiceWebUI/releases/download/v26.1028.01/OlivaDiceWebUI.opk"
+        "url": "https://github.com/OlivOS-Team/OlivaDiceWebUI/releases/download/v26.1205.01/OlivaDiceWebUI.opk"
       },
       {
         "name": "OlivaDiceWebUIStandalone",
-        "tag": "v26.1028.01",
+        "tag": "v26.1205.01",
         "file": "OlivaDiceWebUIStandalone.opk",
-        "url": "https://github.com/OlivOS-Team/OlivaDiceWebUI/releases/download/v26.1028.01/OlivaDiceWebUIStandalone.opk"
+        "url": "https://github.com/OlivOS-Team/OlivaDiceWebUI/releases/download/v26.1205.01/OlivaDiceWebUIStandalone.opk"
       }
     ]
   }
