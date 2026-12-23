@@ -24,7 +24,7 @@ log() { echo "[init-config] $*"; }
 
 # OlivOS 自带 WebUI 的 server 默认值。之所以要在这里写全，是因为上游合并
 # config.json 时用的是 dict.update()，是浅合并——只写 {"host": "..."} 会把
-# 整个 server 块替换掉，port、token_path 这些就都没了。
+# 整个 server 块替换掉，port、auth_path、token_path 这些就都没了。
 #   OlivOS/webUI/serverAPI.py 的 DEFAULT_SERVER
 #   OlivOS/core/boot/bootDataAPI.py 里 OlivOS_webUI 的 server 段
 WEBUI_SERVER_DEFAULTS='{
@@ -33,6 +33,7 @@ WEBUI_SERVER_DEFAULTS='{
   "host": "0.0.0.0",
   "port": 20480,
   "token_path": "./conf/webui_token.txt",
+  "auth_path": "./conf/webui_auth.json",
   "static_path": "./data/webui/static",
   "buffer_limit": 500,
   "plugin_page_cache": 10

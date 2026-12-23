@@ -11,6 +11,9 @@ services:
     environment:
       - LOGIN_UIN=${ACCOUNT}
       - MODE=napcat
+      # 首次启动（尚无 data/conf/webui_auth.json 时）用于设置 WebUI 初始密码，至少 8 位；
+      # 留空则跳过。初始化完成后不再覆盖已有密码，生产环境也可用 OLIVOS_WEBUI_INITIAL_PASSWORD_FILE 挂载密码文件。
+      - OLIVOS_WEBUI_INITIAL_PASSWORD=${WEBUI_PASSWORD:-}
     ports:
       - "20480:20480"
       # OlivaDiceWebUI 独立服务版的管理页面，需要的话打开。
