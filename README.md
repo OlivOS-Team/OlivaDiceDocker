@@ -35,10 +35,13 @@ mkdir -p -m 755 /opt/OlivaDiceDocker
 cd /opt/OlivaDiceDocker
 
 wget https://raw.githubusercontent.com/OlivOS-Team/OlivaDiceDocker/refs/heads/main/docker-compose.yml
-echo 'ACCOUNT=你的骰娘QQ号' > .env
+cat << 'EOF' > .env
+ACCOUNT=你的骰娘QQ号
+WEBUI_PASSWORD=你的WebUI密码(至少8位)
+EOF
 ```
 
-`.env` 里的 `ACCOUNT` 是骰娘账号，必须改掉。
+`.env` 里的 `ACCOUNT` 是骰娘账号，必须改掉；`WEBUI_PASSWORD` 仅在首次启动（尚无 `data/conf/webui_auth.json`）时用来初始化 OlivOS WebUI 密码，要求至少 8 位。初始化完成后密码已以哈希写入 `data/conf/webui_auth.json`，后续重启和重置密码都不会再受它影响，可以从 `.env` 中删掉；生产环境更推荐改用 Docker Secrets / 只读挂载文件配合 `OLIVOS_WEBUI_INITIAL_PASSWORD_FILE`。
 
 ### 启动
 
@@ -89,12 +92,15 @@ docker run -d \
 # OlivOS 本体
 # 名字要用 olivos-app：自动生成的 OneBot 配置里指向的是
 # http://olivos-app:55001/OlivOSMsgApi/...，NapCat 得靠这个名字找到它。
+# OLIVOS_WEBUI_INITIAL_PASSWORD 仅首次无 data/conf/webui_auth.json 时生效（至少 8 位），
+# 初始化后可去掉，或改用 -e OLIVOS_WEBUI_INITIAL_PASSWORD_FILE=/run/secrets/webui_password。
 docker run -d \
   --name olivos-app \
   --network olivos \
   -p 20480:20480 \
   -e LOGIN_UIN=${ACCOUNT} \
   -e MODE=napcat \
+  -e OLIVOS_WEBUI_INITIAL_PASSWORD='你的WebUI密码(至少8位)' \
   -v "$PWD/data/conf:/app/OlivOS/conf" \
   -v "$PWD/data/plugin:/app/OlivOS/plugin" \
   -v "$PWD/data/logfile:/app/OlivOS/logfile" \
@@ -111,9 +117,19 @@ docker run -d \
 
 这里有两个不同的 WebUI，别混了。
 
-**OlivOS 自带的 WebUI** —— 默认监听 **20480**，compose 里映射的就是这个。登录要输令牌，令牌在 `data/conf/webui_token.txt`，第一次启动时自动生成。
+**OlivOS 自带的 WebUI** —— 默认监听 **20480**，compose 里映射的就是这个。密码哈希保存在 `data/conf/webui_auth.json`，不保存明文，也不会在容器日志里打印随机密码。
 
-容器启动时初始化脚本会自动把 `models.OlivOS_webUI.server.host` 写成 `0.0.0.0`。上游默认绑 `127.0.0.1`，容器里那样映射出去也没人连得上，所以替你改了。只动 host 这一个字段，你自己设过的端口、令牌路径都保留。
+- **首次初始化**：在 `.env` 里填 `WEBUI_PASSWORD`（映射到 `OLIVOS_WEBUI_INITIAL_PASSWORD`，至少 8 位），或挂载只读密码文件并设置 `OLIVOS_WEBUI_INITIAL_PASSWORD_FILE`；如果不想放环境变量，也可以先离线交互初始化：
+  ```bash
+  docker compose run --rm -it olivos-app --reset-webui-password
+  ```
+- **运行中修改或重置密码**（无需重启，旧登录立即失效）：
+  ```bash
+  docker exec -it olivos-main ./OlivOS --reset-webui-password
+  ```
+- **从旧版 `webui_token.txt` 升级**：如果 `data/conf/webui_token.txt` 已存在且尚无 `webui_auth.json`，启动会自动把原令牌迁移为密码；因为容器没有交互终端，旧明文文件不会自动删除，建议升级后执行一次上面的 `--reset-webui-password` 换用至少 8 位强密码并顺手清理残留的 `webui_token.txt`。不要靠手动新建明文 `webui_token.txt` 来设置新密码。
+
+容器启动时初始化脚本会自动把 `models.OlivOS_webUI.server.host` 写成 `0.0.0.0`。上游默认绑 `127.0.0.1`，容器里那样映射出去也没人连得上，所以替你改了。只动 host 这一个字段，你自己设过的端口、认证路径都保留。
 
 **OlivaDiceWebUI 插件** —— 镜像里带了它的两个版本，跟上面那个是两回事：
 
@@ -128,7 +144,7 @@ docker run -d \
 
 compose 文件同级：
 
-- `data/conf/` —— OlivOS 自身配置：`account.json`、`config.json`、WebUI 令牌，第一次启动自动生成
+- `data/conf/` —— OlivOS 自身配置：`account.json`、`config.json`、WebUI 密码认证文件（`webui_auth.json`）
 - `data/plugin/` —— 插件相关的几块：
   - `app/` —— 插件 opk，镜像里带的那些会在启动时更新
   - `conf/` —— 插件自己的设置
@@ -164,7 +180,7 @@ mv OlivOS/data     data/resources 2>/dev/null || true
 
 容器每次启动都会跑一遍初始化脚本，原则是**只补缺，不覆盖**：
 
-- `conf/config.json` —— 确保 WebUI 监听地址是 `0.0.0.0`。只改这一个字段，端口、令牌路径、以及其它模型的配置都保持你设的值。
+- `conf/config.json` —— 确保 WebUI 监听地址是 `0.0.0.0`。只改这一个字段，端口、认证与令牌路径、以及其它模型的配置都保持你设的值。
 - `conf/account.json` —— 确保当前 `MODE` 对应的账号在。**已有账号一律保留**：你另外配的 kook、别的 QQ、别的接入方式都不会被删掉；同 id 的条目也只在缺字段时补齐，不会整个替换。
 - `conf/account.json` 里的 `server.type` —— 值是 `port` 的会被改成 `post`。OlivOS 1.0.0 起只认 `post` / `auto` / `websocket` / `websocket_host`，写 `port` 的账号会被整笔跳过，症状是收不到任何消息。改之前原文件会备份成 `account.json.bak-port-type`。
 - NapCat / LLBot 的登录端配置 —— 文件不存在才生成，已存在的一律不动。

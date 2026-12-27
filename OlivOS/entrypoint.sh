@@ -17,6 +17,20 @@ PLUGIN_DIR="${APP_DIR}/plugin/app"
 
 log() { echo "[entrypoint] $*"; }
 
+# 识别一次性离线管理命令（如 --reset-webui-password / --config-*），
+# 跳过 init-config 和多余启动日志，避免污染 --json 输出或交互终端。
+is_oneshot_cli() {
+    local arg
+    for arg in "$@"; do
+        case "${arg}" in
+            --reset-webui-password|--config-list|--config-get|--config-set|--config-reset|--config-validate|--config-import|--config-*=*|-h|--help|-v|--version)
+                return 0
+                ;;
+        esac
+    done
+    return 1
+}
+
 # ---------- 1. 检查旧版挂载方式 ----------
 # 新版 compose 只挂数据子目录，/app/OlivOS 是容器内的运行目录。如果有人还按老办法
 # 把整个目录挂进来，里面可能躺着一个和可执行文件同名的 OlivOS/ 目录（源码模式
@@ -32,12 +46,21 @@ fi
 mkdir -p "${APP_DIR}" "${PLUGIN_DIR}"
 
 sync_file() {
-    local src="$1" dst="$2"
+    local src="$1" dst="$2" quiet="${3:-0}"
     if [ ! -f "${dst}" ] || ! cmp -s "${src}" "${dst}"; then
         cp -f "${src}" "${dst}"
-        log "已更新 $(basename "${dst}")"
+        if [ "${quiet}" != "1" ]; then
+            log "已更新 $(basename "${dst}")"
+        fi
     fi
 }
+
+if is_oneshot_cli "$@"; then
+    sync_file "${BACKUP_DIR}/OlivOS" "${APP_DIR}/OlivOS" 1
+    chmod +x "${APP_DIR}/OlivOS"
+    cd "${APP_DIR}"
+    exec ./OlivOS "$@"
+fi
 
 sync_file "${BACKUP_DIR}/OlivOS" "${APP_DIR}/OlivOS"
 chmod +x "${APP_DIR}/OlivOS"
