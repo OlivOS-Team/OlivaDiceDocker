@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T14:45:15Z",
+  "generated_at": "2027-01-01T05:58:56Z",
   "stable": {
     "app": {
       "tag": "1.1.0",
@@ -66,10 +66,10 @@
   },
   "pre": {
     "app": {
-      "tag": "1.1.0",
-      "published_at": "2026-12-29T04:31:01Z",
-      "amd64": "https://github.com/OlivOS-Team/OlivOS/releases/download/1.1.0/OlivOS-Linux-1.1.0.zip",
-      "arm64": "https://github.com/OlivOS-Team/OlivOS/releases/download/1.1.0/OlivOS-Linux-arm64-1.1.0.zip"
+      "tag": "1.1.1-beta.2",
+      "published_at": "2027-01-01T02:54:03Z",
+      "amd64": "https://github.com/OlivOS-Team/OlivOS/releases/download/1.1.1-beta.2/OlivOS-Linux-1.1.1-beta.2.zip",
+      "arm64": "https://github.com/OlivOS-Team/OlivOS/releases/download/1.1.1-beta.2/OlivOS-Linux-arm64-1.1.1-beta.2.zip"
     },
     "plugins": [
       {
